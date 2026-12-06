@@ -1,0 +1,11 @@
+{
+  "name": "ai-news-widget",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch": "node scripts/fetch-news.mjs",
+    "test": "node scripts/test.mjs",
+    "serve": "npx --yes serve public"
+  }
+}
