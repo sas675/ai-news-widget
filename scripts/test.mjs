@@ -22,6 +22,7 @@ const items = [
   { title: "Too old", url: "https://x.com/3", source: "A", publishedAt: now - 25 * 3600e3 },
   { title: "Insecure", url: "http://x.com/4", source: "A", publishedAt: now - 60e3 },
   { title: "Newest", url: "https://x.com/5", source: "A", publishedAt: now - 60e3 },
+  null,
 ];
 const m = merge([], items, now);
 assert.deepEqual(m.map((i) => i.title), ["Newest", "Same Headline!"]);

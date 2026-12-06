@@ -13,7 +13,6 @@ const FEEDS = [
   { name: "Google News", url: "https://news.google.com/rss/search?q=%22artificial+intelligence%22+OR+OpenAI+OR+Anthropic+OR+%22AI+model%22+when:1d&hl=en-US&gl=US&ceid=US:en", useItemSource: true },
   { name: "TechCrunch", url: "https://techcrunch.com/category/artificial-intelligence/feed/" },
   { name: "The Verge", url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml" },
-  { name: "VentureBeat", url: "https://venturebeat.com/category/ai/feed/" },
   { name: "MIT Technology Review", url: "https://www.technologyreview.com/topic/artificial-intelligence/feed" },
   { name: "Ars Technica", url: "https://arstechnica.com/ai/feed/" },
   { name: "OpenAI", url: "https://openai.com/news/rss.xml" },
@@ -92,7 +91,7 @@ const norm = (t) => t.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").trim();
 export function merge(previous, fresh, now = Date.now()) {
   const seen = new Set();
   const all = [...fresh, ...previous]
-    .filter((i) => i.publishedAt >= now - WINDOW_MS && i.publishedAt <= now + 10 * 60 * 1000 && /^https:\/\//.test(i.url))
+    .filter((i) => i && i.publishedAt >= now - WINDOW_MS && i.publishedAt <= now + 10 * 60 * 1000 && /^https:\/\//.test(i.url))
     .sort((a, b) => b.publishedAt - a.publishedAt);
   const out = [];
   for (const i of all) {
