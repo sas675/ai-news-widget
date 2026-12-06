@@ -1,4 +1,4 @@
-const CACHE = "ai-news-v1";
+const CACHE = "ai-news-v2";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -23,5 +23,20 @@ self.addEventListener("fetch", (e) => {
         return res;
       })
       .catch(() => caches.match(isNews ? "news.json" : req, { ignoreSearch: true }).then((r) => r || caches.match("index.html")))
+  );
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const target = e.notification.data?.url || self.registration.scope;
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      if (new URL(target).origin !== self.location.origin) return self.clients.openWindow(target);
+      const existing = clients.find((client) => "focus" in client);
+      if (existing) {
+        return existing.navigate(target).then((client) => client?.focus());
+      }
+      return self.clients.openWindow(target);
+    })
   );
 });

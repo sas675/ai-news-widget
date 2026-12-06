@@ -11,81 +11,372 @@
 <meta name="theme-color" content="#d9482b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="AI 뉴스">
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1b19;--mute:#6f6b63;--line:#e6e3dc;--acc:#d9482b;--new:#e8f2ec;--newink:#1f7a4d}
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1b19;--mute:#6f6b63;--line:#e6e3dc;--acc:#d9482b;--new:#e8f2ec;--newink:#1f7a4d;--surface-opacity:40%}
 @media(prefers-color-scheme:dark){:root{--bg:#161513;--card:#1f1e1b;--ink:#efece6;--mute:#9a958b;--line:#33312c;--acc:#ff7a5c;--new:#1c2e25;--newink:#6fd6a0}}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
+html,body{margin:0;min-height:100%;height:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.app{max-width:560px;margin:0 auto;min-height:100%;background:var(--card);border-inline:1px solid var(--line);display:flex;flex-direction:column}
-header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.app{max-width:560px;margin:0 auto;min-height:100%;background:color-mix(in srgb,var(--card) var(--surface-opacity),transparent);backdrop-filter:blur(10px);border-inline:1px solid var(--line);display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--card) var(--surface-opacity),transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--acc);animation:p 1.6s infinite}
 @keyframes p{50%{opacity:.25}}
-.m{font-size:12px;color:var(--mute);text-align:right}
-button{font:inherit;cursor:pointer}
-.ib{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:2px 10px;font-size:12px}
+.header-right{display:flex;align-items:center;gap:6px}
+.m{font-size:12px;color:var(--mute);text-align:right;white-space:nowrap}
+button,select,input{font:inherit}
+button{cursor:pointer}
+.ib{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:4px 9px;font-size:12px}
+.ib:hover{background:var(--bg)}
+.settings{position:relative}
+.settings summary{list-style:none;cursor:pointer}
+.settings summary::-webkit-details-marker{display:none}
+.panel{position:absolute;right:0;top:calc(100% + 8px);z-index:5;width:min(290px,calc(100vw - 28px));padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 32px #0003}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 12px;font-size:13px}
+.setting select{max-width:130px;padding:5px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+.setting input[type=range]{width:105px;accent-color:var(--acc)}
+.setting output{min-width:36px;color:var(--mute);text-align:right}
+.panel button{width:100%;margin-top:7px;text-align:left}
 #install,#ios{display:none;margin:10px 16px 0;padding:10px 12px;border-radius:10px;background:var(--new);color:var(--newink);font-size:13px}
 #install button{margin-left:8px;border:0;background:var(--newink);color:var(--card);border-radius:8px;padding:4px 12px}
 ul{list-style:none;margin:0;padding:0;flex:1}
 li{border-bottom:1px solid var(--line)}
 li a{display:block;padding:13px 16px;color:inherit;text-decoration:none}
-li a:active,li a:hover{background:var(--bg)}
+li a:active,li a:hover{background:color-mix(in srgb,var(--bg) 75%,transparent)}
 .s{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mute);margin-bottom:2px}
 .b{background:var(--new);color:var(--newink);border-radius:4px;padding:0 6px;font-weight:700}
 .k{font-weight:600;line-height:1.4}
+.translation-note{display:block;color:var(--mute);font-size:11px;font-weight:400}
 .e{padding:48px 16px;text-align:center;color:var(--mute)}
 footer{padding:12px 16px;font-size:11px;color:var(--mute);text-align:center}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10;width:min(520px,calc(100vw - 24px));padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #0004}
+.toast[hidden]{display:none}
+.toast-row{display:flex;align-items:flex-start;gap:10px}
+.toast-copy{flex:1;min-width:0}
+.toast-title{font-size:12px;color:var(--mute)}
+.toast-link{display:block;margin-top:3px;color:var(--ink);font-weight:600;text-decoration:none}
+.toast-close{border:0;background:transparent;color:var(--mute);font-size:18px;line-height:1}
+@media(max-width:420px){header{padding:10px}.t{font-size:15px}.m{font-size:11px}.ib{padding:4px 7px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="t"><span class="dot"></span>AI 뉴스 · 24시간</div>
-    <div class="m"><span id="up">불러오는 중…</span> <button class="ib" id="rf" type="button">새로고침</button></div>
+    <div class="t"><span class="dot"></span><span id="brandLabel">AI 뉴스 · 24시간</span></div>
+    <div class="header-right">
+      <div class="m"><span id="up">불러오는 중…</span> <button class="ib" id="rf" type="button">새로고침</button></div>
+      <details class="settings" id="settings">
+        <summary class="ib"><span aria-hidden="true">⚙</span> <span id="settingsLabel">설정</span></summary>
+        <div class="panel">
+          <label class="setting"><span id="languageLabel">표시 언어</span><select id="language"><option value="ko">한국어</option><option value="en">English</option></select></label>
+          <label class="setting"><span id="opacityLabel">배경 투명도</span><input id="opacity" type="range" min="0" max="80" step="10" value="60"><output id="opacityValue">60%</output></label>
+          <button class="ib" id="notify" type="button">새 뉴스 팝업 켜기</button>
+          <button class="ib" id="pip" type="button">항상 위 미니창 열기</button>
+        </div>
+      </details>
+    </div>
   </header>
   <div id="install">앱처럼 설치해서 바로 열어 보세요. <button id="installBtn" type="button">설치</button></div>
   <div id="ios">iPhone: 공유 버튼 → <b>홈 화면에 추가</b></div>
   <ul id="list"></ul>
-  <footer>헤드라인과 링크만 표시하며 기사 내용은 각 언론사에서 볼 수 있습니다.</footer>
+  <footer id="footer">5분마다 자동 새로고침 · 한국어 번역은 외부 번역 서비스를 사용합니다.</footer>
 </div>
+<aside class="toast" id="toast" aria-live="polite" hidden>
+  <div class="toast-row"><div class="toast-copy"><div class="toast-title" id="toastTitle"></div><a class="toast-link" id="toastLink" target="_blank" rel="noopener noreferrer"></a></div><button class="toast-close" id="toastClose" type="button" aria-label="Close">×</button></div>
+</aside>
 <script>
 (function(){
-  var list=document.getElementById('list'),up=document.getElementById('up');
-  var data=null,failed=false;
-  function ago(ms){var m=Math.floor((Date.now()-ms)/60000);if(m<1)return '방금 전';if(m<60)return m+'분 전';return Math.floor(m/60)+'시간 전';}
-  function render(){
+  var list=document.getElementById('list');
+  var data=null,failed=false,loading=false,pipWindow=null;
+  var lang=readStorage('ai-news-language','ko');
+  if(lang!=='ko'&&lang!=='en')lang='ko';
+  var transparency=Number(readStorage('ai-news-transparency','60'));
+  if(!Number.isFinite(transparency)||transparency<0||transparency>80)transparency=60;
+  var notificationsEnabled=readStorage('ai-news-notifications','false')==='true';
+  if(notificationsEnabled&&(!('Notification' in window)||Notification.permission!=='granted'))notificationsEnabled=false;
+  var savedTranslations=readJson('ai-news-translations',{});
+  var translations=savedTranslations&&typeof savedTranslations==='object'&&!Array.isArray(savedTranslations)?savedTranslations:{};
+  var translationInFlight=new Map(),translationFailures=new Set();
+  var observerByDocument=new WeakMap();
+  var seenStored=readJson('ai-news-seen',null);
+  var seenIds=new Set(Array.isArray(seenStored)?seenStored:[]);
+  var seenInitialized=Array.isArray(seenStored);
+  var serviceWorkerReady=null;
+  var text={
+    ko:{page:'AI 뉴스 24h',brand:'AI 뉴스 · 24시간',loading:'불러오는 중…',refresh:'새로고침',settings:'설정',language:'표시 언어',opacity:'배경 투명도',notifyOn:'새 뉴스 팝업 켜기',notifyOff:'새 뉴스 팝업 끄기',notifyDenied:'브라우저 설정에서 알림을 허용해 주세요',notifyUnsupported:'이 브라우저는 알림을 지원하지 않습니다',notifyEnabled:'새 뉴스 팝업을 켰습니다',notifyDisabled:'새 뉴스 팝업을 껐습니다',pip:'항상 위 미니창 열기',pipUnsupported:'이 브라우저는 항상 위 미니창(PiP)을 지원하지 않습니다',pipError:'미니창을 열지 못했습니다',footer:'5분마다 자동 새로고침 · 알림은 앱이 열려 있는 동안 동작 · 한국어 번역 시 MyMemory에 제목을 보냅니다.',empty:'지난 24시간 안의 AI 뉴스가 없습니다.',offline:'뉴스를 불러오지 못했습니다.',collected:'수집',unknownTime:'수집 시각 없음',newBadge:'NEW',justNow:'방금 전',minutesAgo:'분 전',hoursAgo:'시간 전',daysAgo:'일 전',translationError:'번역 실패 · 원문 표시',toastTitle:'새 AI 뉴스',toastMore:'건의 새 뉴스',close:'닫기',install:'앱처럼 설치해서 바로 열어 보세요.',installButton:'설치',ios:'iPhone: 공유 버튼 → 홈 화면에 추가',opened:'새 뉴스가 도착했습니다',notificationTitle:'새 AI 뉴스'},
+    en:{page:'AI News 24h',brand:'AI News · 24h',loading:'Loading…',refresh:'Refresh',settings:'Options',language:'Language',opacity:'Background transparency',notifyOn:'Enable new story popups',notifyOff:'Disable new story popups',notifyDenied:'Allow notifications in your browser settings',notifyUnsupported:'Notifications are not supported in this browser',notifyEnabled:'New story popups enabled',notifyDisabled:'New story popups disabled',pip:'Open always-on-top mini window',pipUnsupported:'Always-on-top mini window (PiP) is not supported in this browser',pipError:'Could not open the mini window',footer:'Auto-refreshes every 5 minutes · Notifications work while the app is open · Korean titles are sent to MyMemory for translation.',empty:'No AI news from the last 24 hours.',offline:'Could not load news.',collected:'Updated',unknownTime:'Update time unavailable',newBadge:'NEW',justNow:'Just now',minutesAgo:'m ago',hoursAgo:'h ago',daysAgo:'d ago',translationError:'Translation unavailable · original shown',toastTitle:'New AI news',toastMore:'more new stories',close:'Close',install:'Install this app for quick access.',installButton:'Install',ios:'iPhone: Share → Add to Home Screen',opened:'New stories have arrived',notificationTitle:'New AI story'}
+  };
+  function t(key){return text[lang][key];}
+  function readStorage(key,fallback){try{var value=localStorage.getItem(key);return value===null?fallback:value;}catch(error){console.warn('Could not read local setting',key,error);return fallback;}}
+  function readJson(key,fallback){try{var value=localStorage.getItem(key);return value===null?fallback:JSON.parse(value);}catch(error){console.warn('Could not read saved data',key,error);return fallback;}}
+  function saveStorage(key,value){try{localStorage.setItem(key,value);}catch(error){console.warn('Could not save local setting',key,error);}}
+  function saveJson(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(error){console.warn('Could not save cached data',key,error);}}
+  function itemId(item){return item.url||item.title+'|'+item.publishedAt;}
+  function ago(ms){if(!Number.isFinite(ms)||ms<=0||Date.now()-ms>365*864e5)return t('unknownTime');var minutes=Math.floor((Date.now()-ms)/60000);if(minutes<1)return t('justNow');if(minutes<60)return minutes+t('minutesAgo');var hours=Math.floor(minutes/60);if(hours<24)return hours+t('hoursAgo');return Math.floor(hours/24)+t('daysAgo');}
+  function applyPreferences(doc){
+    doc.documentElement.style.setProperty('--surface-opacity',(100-transparency)+'%');
+    doc.documentElement.lang=lang;
+    var language=doc.getElementById('language');
+    if(language)language.value=lang;
+    var opacity=doc.getElementById('opacity');
+    if(opacity)opacity.value=String(transparency);
+    var opacityValue=doc.getElementById('opacityValue');
+    if(opacityValue)opacityValue.textContent=transparency+'%';
+  }
+  function translateTitle(title){
+    if(translations[title])return Promise.resolve(translations[title]);
+    if(translationInFlight.has(title))return translationInFlight.get(title);
+    var params=new URLSearchParams({q:title,langpair:'en|ko'});
+    var request=fetch('https://api.mymemory.translated.net/get?'+params.toString())
+      .then(function(response){if(!response.ok)throw new Error('Translation service HTTP '+response.status);return response.json();})
+      .then(function(result){
+        var translated=result&&result.responseData&&result.responseData.translatedText;
+        if(result.responseStatus!==200||!translated)throw new Error('Translation service returned no translation');
+        translations[title]=translated;
+        var keys=Object.keys(translations);
+        if(keys.length>250){keys.slice(0,keys.length-250).forEach(function(key){delete translations[key];});}
+        saveJson('ai-news-translations',translations);
+        return translated;
+      })
+      .finally(function(){translationInFlight.delete(title);});
+    translationInFlight.set(title,request);
+    return request;
+  }
+  function setTranslationError(node){
+    if(!node.isConnected||node.querySelector('.translation-note'))return;
+    node.classList.add('translation-error');
+    var note=node.ownerDocument.createElement('span');
+    note.className='translation-note';
+    note.textContent=t('translationError');
+    node.appendChild(note);
+  }
+  function observeTitle(observer,node,title){
+    if(lang!=='ko')return;
+    if(translations[title]){node.textContent=translations[title];return;}
+    if(translationFailures.has(title)){setTranslationError(node);return;}
+    observer.observe(node);
+  }
+  function renderDocument(doc){
+    applyPreferences(doc);
+    var brand=doc.getElementById('brandLabel');
+    var refresh=doc.getElementById('rf');
+    var settings=doc.getElementById('settingsLabel');
+    var languageLabel=doc.getElementById('languageLabel');
+    var opacityLabel=doc.getElementById('opacityLabel');
+    var notify=doc.getElementById('notify');
+    var pip=doc.getElementById('pip');
+    var footer=doc.getElementById('footer');
+    var install=doc.getElementById('install');
+    var installButton=doc.getElementById('installBtn');
+    var ios=doc.getElementById('ios');
+    if(brand)brand.textContent=t('brand');
+    if(refresh){refresh.textContent=t('refresh');refresh.setAttribute('aria-label',t('refresh'));}
+    if(settings)settings.textContent=t('settings');
+    if(languageLabel)languageLabel.textContent=t('language');
+    if(opacityLabel)opacityLabel.textContent=t('opacity');
+    if(notify)notify.textContent=notificationsEnabled?t('notifyOff'):t('notifyOn');
+    if(pip)pip.textContent=t('pip');
+    if(footer)footer.textContent=t('footer');
+    if(install)install.firstChild.textContent=t('install')+' ';
+    if(installButton)installButton.textContent=t('installButton');
+    if(ios)ios.textContent=t('ios');
+    if(doc===document)document.title=t('page');
+    var up=doc.getElementById('up');
+    var observer=observerByDocument.get(doc);
+    if(observer)observer.disconnect();
+    var Observer=doc.defaultView.IntersectionObserver;
+    observer=Observer?new Observer(function(entries){
+      entries.forEach(function(entry){
+        if(!entry.isIntersecting)return;
+        observer.unobserve(entry.target);
+        var original=entry.target.getAttribute('data-original')||'';
+        translateTitle(original).then(function(translated){
+          if(entry.target.isConnected&&lang==='ko')entry.target.textContent=translated;
+        }).catch(function(error){
+          translationFailures.add(original);
+          console.warn('Headline translation failed',error);
+          setTranslationError(entry.target);
+        });
+      });
+    },{root:null,rootMargin:'100px'}):null;
+    if(observer)observerByDocument.set(doc,observer);
     var now=Date.now(),cut=now-864e5;
-    var items=(data&&data.items||[]).filter(function(x){return x.publishedAt>=cut&&/^https:\/\//.test(x.url);}).sort(function(a,b){return b.publishedAt-a.publishedAt;});
-    list.textContent='';
-    if(!items.length){var e=document.createElement('li');e.className='e';e.textContent=data?'지난 24시간 안의 AI 뉴스가 없습니다.':(failed?'뉴스를 불러오지 못했습니다.':'불러오는 중…');list.appendChild(e);}
-    items.forEach(function(x){
-      var li=document.createElement('li'),a=document.createElement('a');
-      a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';
-      var s=document.createElement('div');s.className='s';
-      if(now-x.publishedAt<36e5){var b=document.createElement('span');b.className='b';b.textContent='NEW';s.appendChild(b);}
-      var src=document.createElement('span');src.textContent=x.source+' · '+ago(x.publishedAt);s.appendChild(src);
-      var k=document.createElement('div');k.className='k';k.textContent=x.title;
-      a.appendChild(s);a.appendChild(k);li.appendChild(a);list.appendChild(li);
+    var items=(data&&data.items||[]).filter(function(item){return item&&item.publishedAt>=cut&&/^https:\/\//.test(item.url);}).sort(function(a,b){return b.publishedAt-a.publishedAt;});
+    var targetList=doc.getElementById('list');
+    targetList.textContent='';
+    if(!items.length){
+      var empty=doc.createElement('li');
+      empty.className='e';
+      empty.textContent=data?t('empty'):(failed?t('offline'):t('loading'));
+      targetList.appendChild(empty);
+    }
+    items.forEach(function(item){
+      var li=doc.createElement('li'),a=doc.createElement('a');
+      a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';
+      var meta=doc.createElement('div');meta.className='s';
+      if(now-item.publishedAt<36e5){var badge=doc.createElement('span');badge.className='b';badge.textContent=t('newBadge');meta.appendChild(badge);}
+      var source=doc.createElement('span');source.textContent=item.source+' · '+ago(item.publishedAt);meta.appendChild(source);
+      var title=doc.createElement('div');title.className='k';title.textContent=item.title;title.setAttribute('data-original',item.title);
+      a.appendChild(meta);a.appendChild(title);li.appendChild(a);targetList.appendChild(li);
+      if(observer)observeTitle(observer,title,item.title);
+      else if(lang==='ko'&&!translations[item.title]){
+        translateTitle(item.title).then(function(translated){if(title.isConnected&&lang==='ko')title.textContent=translated;}).catch(function(error){translationFailures.add(item.title);console.warn('Headline translation failed',error);setTranslationError(title);});
+      }else if(lang==='ko')title.textContent=translations[item.title];
     });
-    up.textContent=data?('수집 '+ago(data.updatedAt)):(failed?'오프라인':'불러오는 중…');
+    if(up){
+      if(!data)up.textContent=failed?t('offline'):t('loading');
+      else{
+        var updated=ago(data.updatedAt);
+        up.textContent=updated===t('unknownTime')?updated:t('collected')+' '+updated;
+      }
+    }
   }
-  function load(){
-    fetch('news.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();})
-      .then(function(j){data=j;failed=false;render();}).catch(function(){failed=true;render();});
+  function render(){
+    renderDocument(document);
+    if(pipWindow&&!pipWindow.closed)renderDocument(pipWindow.document);
   }
-  document.getElementById('rf').onclick=load;
+  function showToast(doc,items){
+    var toast=doc.getElementById('toast');
+    if(!toast)return;
+    var latest=items[0],title=doc.getElementById('toastTitle'),link=doc.getElementById('toastLink');
+    title.textContent=items.length>1?items.length+' '+t('toastMore'):t('toastTitle');
+    link.href=latest.url;link.textContent=latest.title;
+    link.hidden=false;
+    toast.hidden=false;
+    var close=doc.getElementById('toastClose');
+    close.setAttribute('aria-label',t('close'));
+    var timer=doc.defaultView.setTimeout(function(){toast.hidden=true;},12000);
+    close.onclick=function(){doc.defaultView.clearTimeout(timer);toast.hidden=true;};
+    if(lang==='ko')translateTitle(latest.title).then(function(translated){if(!toast.hidden&&link.isConnected)link.textContent=translated;}).catch(function(error){console.warn('Toast translation failed',error);});
+  }
+  async function announceNew(items){
+    items.sort(function(a,b){return b.publishedAt-a.publishedAt;});
+    showToast(document,items);
+    if(pipWindow&&!pipWindow.closed)showToast(pipWindow.document,items);
+    if(!notificationsEnabled||!('Notification' in window)||Notification.permission!=='granted')return;
+    try{
+      var title=items[0].title;
+      if(lang==='ko')try{title=await translateTitle(title);}catch(error){console.warn('Notification translation failed',error);}
+      var registration=serviceWorkerReady?await serviceWorkerReady:null;
+      if(!registration)throw new Error('Service worker is unavailable');
+      await registration.showNotification(t('notificationTitle'),{body:items.length>1?title+' (+'+(items.length-1)+')':title,tag:'ai-news-new',renotify:true,icon:'icons/icon-192.png',badge:'icons/icon-192.png',data:{url:items[0].url}});
+    }catch(error){
+      console.error('Could not show browser notification',error);
+      showToast(document,[{url:items[0].url,title:t('opened')}]);
+    }
+  }
+  function updateSeen(next){
+    var items=(next.items||[]).filter(function(item){return item&&/^https:\/\//.test(item.url);});
+    var incoming=[];
+    var currentIds=items.map(itemId);
+    if(!seenInitialized){
+      seenIds=new Set(currentIds);
+      seenInitialized=true;
+    }else{
+      incoming=items.filter(function(item){return !seenIds.has(itemId(item));});
+      currentIds.forEach(function(id){seenIds.add(id);});
+    }
+    var stored=Array.from(seenIds).slice(-500);
+    seenIds=new Set(stored);
+    saveJson('ai-news-seen',stored);
+    return incoming;
+  }
+  async function load(){
+    if(loading)return;
+    loading=true;
+    try{
+      var response=await fetch('news.json?t='+Date.now(),{cache:'no-store'});
+      if(!response.ok)throw new Error('News request failed: HTTP '+response.status);
+      var next=await response.json();
+      translationFailures.clear();
+      var incoming=updateSeen(next);
+      data=next;failed=false;render();
+      if(incoming.length)await announceNew(incoming);
+    }catch(error){
+      failed=true;
+      console.error('Could not refresh news',error);
+      render();
+    }finally{loading=false;}
+  }
+  function showToastMessage(message){
+    var toast=document.getElementById('toast');
+    var title=document.getElementById('toastTitle');
+    var link=document.getElementById('toastLink');
+    title.textContent=message;
+    link.hidden=true;
+    toast.hidden=false;
+    window.setTimeout(function(){toast.hidden=true;},6000);
+  }
+  async function toggleNotifications(){
+    if(notificationsEnabled){
+      notificationsEnabled=false;
+      saveStorage('ai-news-notifications','false');
+      render();
+      showToastMessage(t('notifyDisabled'));
+      return;
+    }
+    if(!('Notification' in window)){showToastMessage(t('notifyUnsupported'));return;}
+    try{
+      var permission=await Notification.requestPermission();
+      notificationsEnabled=permission==='granted';
+      saveStorage('ai-news-notifications',String(notificationsEnabled));
+      render();
+      showToastMessage(notificationsEnabled?t('notifyEnabled'):t('notifyDenied'));
+    }catch(error){
+      console.error('Could not request notification permission',error);
+      showToastMessage(t('notifyDenied'));
+    }
+  }
+  async function openPip(){
+    if(!('documentPictureInPicture' in window)){showToastMessage(t('pipUnsupported'));return;}
+    try{
+      pipWindow=await window.documentPictureInPicture.requestWindow({width:400,height:620});
+      pipWindow.document.title=t('brand');
+      var styles=pipWindow.document.createElement('style');
+      styles.textContent=document.querySelector('style').textContent+'\nhtml,body{width:100%;height:100%;min-height:100%;background:transparent!important;padding:0!important}.app{width:100%;height:100%;min-height:0;border:0;border-radius:14px;overflow:hidden}ul{overflow:auto}#install,#ios,details.settings{display:none!important}';
+      pipWindow.document.head.appendChild(styles);
+      pipWindow.document.documentElement.lang=lang;
+      pipWindow.document.body.textContent='';
+      pipWindow.document.body.appendChild(document.querySelector('.app').cloneNode(true));
+      pipWindow.document.body.appendChild(document.querySelector('.toast').cloneNode(true));
+      pipWindow.addEventListener('pagehide',function(){pipWindow=null;});
+      wireControls(pipWindow.document,true);
+      renderDocument(pipWindow.document);
+    }catch(error){
+      console.error('Could not open Picture-in-Picture window',error);
+      pipWindow=null;
+      showToastMessage(t('pipError'));
+    }
+  }
+  function wireControls(doc,isPip){
+    var refresh=doc.getElementById('rf');
+    if(refresh)refresh.onclick=load;
+    var language=doc.getElementById('language');
+    if(language)language.onchange=function(){lang=language.value;saveStorage('ai-news-language',lang);render();};
+    var opacity=doc.getElementById('opacity');
+    if(opacity)opacity.oninput=function(){transparency=Number(opacity.value);saveStorage('ai-news-transparency',String(transparency));render();};
+    var notify=doc.getElementById('notify');
+    if(notify)notify.onclick=toggleNotifications;
+    var pip=doc.getElementById('pip');
+    if(pip){pip.onclick=openPip;if(isPip)pip.hidden=true;}
+    var close=doc.getElementById('toastClose');
+    if(close)close.onclick=function(){doc.getElementById('toast').hidden=true;};
+  }
+  wireControls(document,false);
+  render();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)load();});
-  load();setInterval(load,5*60000);setInterval(render,60000);
-  // install prompts
+  load();
+  setInterval(load,5*60000);
+  setInterval(render,60000);
   var dp=null;
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;document.getElementById('install').style.display='block';});
+  window.addEventListener('beforeinstallprompt',function(event){event.preventDefault();dp=event;document.getElementById('install').style.display='block';});
   document.getElementById('installBtn').onclick=function(){if(dp){dp.prompt();dp=null;document.getElementById('install').style.display='none';}};
   var standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   if(/iphone|ipad/i.test(navigator.userAgent)&&!standalone)document.getElementById('ios').style.display='block';
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+  if('serviceWorker' in navigator){
+    serviceWorkerReady=navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready;}).catch(function(error){console.error('Service worker registration failed',error);return null;});
+  }
 })();
 </script>
 </body>
